@@ -1,0 +1,13 @@
+# Java / Gradle / IntelliJ
+.idea/
+build/
+.gradle/
+out/
+*.iml
+
+# Diploma materials (big file, not part of test code)
+aqa-shop.jar
+
+# OS
+.DS_Store
+Thumbs.db
