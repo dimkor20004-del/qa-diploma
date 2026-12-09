@@ -87,7 +87,7 @@ public class DbHelper {
         return null;
     }
 
-    // ===== Количество записей с ожиданием (для order_entity) =====
+    // ===== Количество записей в order_entity с ожиданием =====
     public static int getOrderCountWithWait() {
         for (int i = 0; i < 30; i++) {
             int count = getCount("order_entity");
@@ -97,6 +97,18 @@ public class DbHelper {
             sleep();
         }
         return getCount("order_entity");
+    }
+
+    // ===== Количество записей в payment_entity с ожиданием =====
+    public static int getPaymentCountWithWait() {
+        for (int i = 0; i < 30; i++) {
+            int count = getCount("payment_entity");
+            if (count > 0) {
+                return count;
+            }
+            sleep();
+        }
+        return getCount("payment_entity");
     }
 
     private static String getString(String sql) {

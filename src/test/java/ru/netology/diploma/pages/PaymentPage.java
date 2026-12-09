@@ -17,6 +17,7 @@ public class PaymentPage {
 
     private final SelenideElement successNotification = $x("//*[contains(@class,'notification_status_ok')]");
     private final SelenideElement errorNotification   = $x("//*[contains(@class,'notification_status_error')]");
+    private final SelenideElement fieldError          = $x("//span[contains(@class,'input__sub')]");
 
     public PaymentPage fillForm(String card, String m, String y, String holder, String code) {
         cardNumber.setValue(card);
@@ -46,9 +47,9 @@ public class PaymentPage {
         return this;
     }
 
-    public PaymentPage checkErrorText(String expected) {
-        errorNotification.should(exist);
-        String text = errorNotification.getAttribute("textContent");
+    public PaymentPage checkFieldError(String expected) {
+        fieldError.should(exist);
+        String text = fieldError.getAttribute("textContent");
         if (text == null || !text.contains(expected)) {
             throw new AssertionError("Ожидалось '" + expected + "', получено: '" + text + "'");
         }
