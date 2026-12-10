@@ -81,4 +81,16 @@ public class DbHelper {
             throw new RuntimeException("Не удалось выполнить запрос: " + sql, e);
         }
     }
+
+    public static boolean isCardDataStored() {
+        String sql = "SELECT COUNT(*) FROM payment_entity WHERE transaction_id LIKE '%4444%'";
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            return rs.getInt(1) > 0;
+        } catch (SQLException e) {
+            throw new RuntimeException("Не удалось проверить данные карты", e);
+        }
+    }
 }

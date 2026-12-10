@@ -1,16 +1,10 @@
 package ru.netology.diploma.tests;
 
-import com.codeborne.selenide.Condition;
-import com.codeborne.selenide.Selenide;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ru.netology.diploma.db.DbHelper;
 import ru.netology.diploma.pages.MainPage;
 
-import java.time.Duration;
-
-import static com.codeborne.selenide.Selenide.$;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static ru.netology.diploma.data.TestData.*;
 
@@ -19,11 +13,6 @@ public class ValidationTest {
     @BeforeEach
     void setUp() {
         DbHelper.cleanDatabase();
-    }
-
-    @AfterEach
-    void tearDown() {
-        Selenide.closeWebDriver();
     }
 
     // ===== Пустые поля =====
@@ -120,23 +109,14 @@ public class ValidationTest {
         assertEquals(0, DbHelper.getPaymentCount(), "Запись в БД не должна создаваться");
     }
 
-    // ===== БАГИ (подтверждены вручную и по БД) =====
-    // Приложение принимает невалидные значения, отправляет запрос в банк,
-    // получает APPROVED и создаёт запись в БД. Пауза 10 с обязательна:
-    // shouldNotBe не ожидает появления элемента, а отправка и запись в БД
-    // происходят через несколько секунд после клика.
+    // ===== БАГИ =====
 
     @Test
     void bug_shouldNotSubmitWhenMonthIsZero() {
         new MainPage()
                 .clickBuy()
-                .fillForm(APPROVED_CARD, MONTH_ZERO, getValidYear(), getValidOwner(), getValidCvc());
-
-        // Даём приложению время завершить отправку и запись в БД
-        Selenide.sleep(10_000);
-
-        // За это время «Успешно» появиться не должно (негативный сценарий)
-        $(".notification_status_ok").shouldNotBe(Condition.visible);
+                .fillForm(APPROVED_CARD, MONTH_ZERO, getValidYear(), getValidOwner(), getValidCvc())
+                .checkNoSuccess();
 
         assertEquals(0, DbHelper.getPaymentCount(),
                 "БАГ: приложение приняло месяц '00' и создало запись в БД");
@@ -146,13 +126,10 @@ public class ValidationTest {
     void bug_shouldNotSubmitWhenOwnerHasCyrillic() {
         new MainPage()
                 .clickBuy()
-                .fillForm(APPROVED_CARD, getValidMonth(), getValidYear(), OWNER_CYRILLIC, getValidCvc());
-
-        Selenide.sleep(10_000);
-
-        $(".notification_status_ok").shouldNotBe(Condition.visible);
+                .fillForm(APPROVED_CARD, getValidMonth(), getValidYear(), OWNER_CYRILLIC, getValidCvc())
+                .checkNoSuccess();
 
         assertEquals(0, DbHelper.getPaymentCount(),
-                "БАГ: приложение приняло кириллицу в поле 'Владелец' и создало запись в БД");
+                "БАГ: приложение приняло кириллицу и создало запись в БД");
     }
 }

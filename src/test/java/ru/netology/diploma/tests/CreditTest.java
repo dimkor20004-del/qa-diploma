@@ -1,7 +1,5 @@
 package ru.netology.diploma.tests;
 
-import com.codeborne.selenide.Selenide;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
@@ -11,6 +9,7 @@ import ru.netology.diploma.db.DbHelper;
 import ru.netology.diploma.pages.MainPage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static ru.netology.diploma.data.TestData.*;
 
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -19,11 +18,6 @@ public class CreditTest {
     @BeforeEach
     void setUp() {
         DbHelper.cleanDatabase();
-    }
-
-    @AfterEach
-    void tearDown() {
-        Selenide.closeWebDriver();
     }
 
     @Test
@@ -38,6 +32,8 @@ public class CreditTest {
                 "Статус кредита в БД должен быть APPROVED");
         assertEquals(1, DbHelper.getOrderCount(),
                 "В order_entity должна быть создана запись");
+        assertFalse(DbHelper.isCardDataStored(),
+                "Данные карты не должны сохраняться в БД");
     }
 
     @Test
