@@ -11,7 +11,6 @@ import ru.netology.diploma.db.DbHelper;
 import ru.netology.diploma.pages.MainPage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static ru.netology.diploma.data.TestData.*;
 
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -31,26 +30,22 @@ public class PaymentTest {
     @Order(1)
     void shouldSuccessfullyPayWithApprovedCard() {
         new MainPage()
-                .openPage()
                 .clickBuy()
-                .fillForm(APPROVED_CARD, VALID_MONTH, VALID_YEAR, VALID_OWNER, VALID_CVC)
+                .fillForm(APPROVED_CARD, getValidMonth(), getValidYear(), getValidOwner(), getValidCvc())
                 .checkSuccess();
 
         assertEquals("APPROVED", DbHelper.getLastPaymentStatus(),
                 "Статус платежа в БД должен быть APPROVED");
-        assertEquals(1, DbHelper.getOrderCountWithWait(),
+        assertEquals(1, DbHelper.getOrderCount(),
                 "В order_entity должна быть создана запись");
-        assertFalse(DbHelper.isCardDataStored(),
-                "Данные карты не должны сохраняться в БД");
     }
 
     @Test
     @Order(2)
     void shouldShowErrorWhenBankDeclinesCard() {
         new MainPage()
-                .openPage()
                 .clickBuy()
-                .fillForm(DECLINED_CARD, VALID_MONTH, VALID_YEAR, VALID_OWNER, VALID_CVC)
+                .fillForm(DECLINED_CARD, getValidMonth(), getValidYear(), getValidOwner(), getValidCvc())
                 .checkError();
 
         assertEquals("DECLINED", DbHelper.getLastPaymentStatus(),

@@ -2,11 +2,17 @@ package ru.netology.diploma.pages;
 
 import com.codeborne.selenide.SelenideElement;
 
-import static com.codeborne.selenide.Condition.exist;
+import java.time.Duration;
+
+import static com.codeborne.selenide.Condition.text;
+import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selenide.$;
 import static com.codeborne.selenide.Selenide.$x;
 
 public class PaymentPage {
+
+    // Ответ банка эмулятора приходит дольше стандартных 4 секунд Selenide — задаём явный таймаут
+    private static final Duration TIMEOUT = Duration.ofSeconds(30);
 
     private final SelenideElement cardNumber = $("input[placeholder='0000 0000 0000 0000']");
     private final SelenideElement month      = $("input[placeholder='08']");
@@ -30,29 +36,17 @@ public class PaymentPage {
     }
 
     public PaymentPage checkSuccess() {
-        successNotification.should(exist);
-        String text = successNotification.getAttribute("textContent");
-        if (text == null || !text.contains("Успешно")) {
-            throw new AssertionError("Ожидалось 'Успешно', получено: '" + text + "'");
-        }
+        successNotification.shouldBe(visible, TIMEOUT).shouldHave(text("Успешно"));
         return this;
     }
 
     public PaymentPage checkError() {
-        errorNotification.should(exist);
-        String text = errorNotification.getAttribute("textContent");
-        if (text == null || !text.contains("Ошибка")) {
-            throw new AssertionError("Ожидалось 'Ошибка', получено: '" + text + "'");
-        }
+        errorNotification.shouldBe(visible, TIMEOUT).shouldHave(text("Ошибка"));
         return this;
     }
 
     public PaymentPage checkFieldError(String expected) {
-        fieldError.should(exist);
-        String text = fieldError.getAttribute("textContent");
-        if (text == null || !text.contains(expected)) {
-            throw new AssertionError("Ожидалось '" + expected + "', получено: '" + text + "'");
-        }
+        fieldError.shouldBe(visible, TIMEOUT).shouldHave(text(expected));
         return this;
     }
 }

@@ -10,9 +10,8 @@ public class MainPage {
     private final SelenideElement buyButton = $x("//button[normalize-space(.)='Купить']");
     private final SelenideElement buyCreditButton = $x("//button[normalize-space(.)='Купить в кредит']");
 
-    public MainPage openPage() {
+    public MainPage() {
         open("http://localhost:8080");
-        return this;
     }
 
     public PaymentPage clickBuy() {

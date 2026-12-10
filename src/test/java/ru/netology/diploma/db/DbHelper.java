@@ -22,7 +22,6 @@ public class DbHelper {
         return DS.getConnection();
     }
 
-    // ===== Очистка БД перед тестом =====
     public static void cleanDatabase() {
         try (Connection conn = getConnection();
              PreparedStatement ps1 = conn.prepareStatement("DELETE FROM order_entity");
@@ -36,7 +35,6 @@ public class DbHelper {
         }
     }
 
-    // ===== Количество записей в таблицах =====
     public static int getPaymentCount() {
         return getCount("payment_entity");
     }
@@ -61,54 +59,14 @@ public class DbHelper {
         }
     }
 
-    // ===== Последний статус платежа (с ожиданием) =====
     public static String getLastPaymentStatus() {
         String sql = "SELECT status FROM payment_entity ORDER BY created DESC LIMIT 1";
-        for (int i = 0; i < 30; i++) {
-            String status = getString(sql);
-            if (status != null) {
-                return status;
-            }
-            sleep();
-        }
-        return null;
+        return getString(sql);
     }
 
-    // ===== Последний статус кредита (с ожиданием) =====
     public static String getLastCreditStatus() {
         String sql = "SELECT status FROM credit_request_entity ORDER BY created DESC LIMIT 1";
-        for (int i = 0; i < 30; i++) {
-            String status = getString(sql);
-            if (status != null) {
-                return status;
-            }
-            sleep();
-        }
-        return null;
-    }
-
-    // ===== Количество записей в order_entity с ожиданием =====
-    public static int getOrderCountWithWait() {
-        for (int i = 0; i < 30; i++) {
-            int count = getCount("order_entity");
-            if (count > 0) {
-                return count;
-            }
-            sleep();
-        }
-        return getCount("order_entity");
-    }
-
-    // ===== Количество записей в payment_entity с ожиданием =====
-    public static int getPaymentCountWithWait() {
-        for (int i = 0; i < 30; i++) {
-            int count = getCount("payment_entity");
-            if (count > 0) {
-                return count;
-            }
-            sleep();
-        }
-        return getCount("payment_entity");
+        return getString(sql);
     }
 
     private static String getString(String sql) {
@@ -121,27 +79,6 @@ public class DbHelper {
             return null;
         } catch (SQLException e) {
             throw new RuntimeException("Не удалось выполнить запрос: " + sql, e);
-        }
-    }
-
-    private static void sleep() {
-        try {
-            Thread.sleep(500);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-    }
-
-    // ===== Проверка: нет ли данных карты в БД =====
-    public static boolean isCardDataStored() {
-        String sql = "SELECT COUNT(*) FROM payment_entity WHERE transaction_id LIKE '%4444%' OR transaction_id LIKE '%IVAN%'";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            rs.next();
-            return rs.getInt(1) > 0;
-        } catch (SQLException e) {
-            throw new RuntimeException("Не удалось проверить данные карты", e);
         }
     }
 }

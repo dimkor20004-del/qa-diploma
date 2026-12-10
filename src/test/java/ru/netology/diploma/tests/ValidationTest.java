@@ -1,5 +1,6 @@
 package ru.netology.diploma.tests;
 
+import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.Selenide;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -7,6 +8,9 @@ import org.junit.jupiter.api.Test;
 import ru.netology.diploma.db.DbHelper;
 import ru.netology.diploma.pages.MainPage;
 
+import java.time.Duration;
+
+import static com.codeborne.selenide.Selenide.$;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static ru.netology.diploma.data.TestData.*;
 
@@ -27,51 +31,46 @@ public class ValidationTest {
     @Test
     void shouldShowErrorWhenCardNumberIsEmpty() {
         new MainPage()
-                .openPage()
                 .clickBuy()
-                .fillForm(CARD_EMPTY, VALID_MONTH, VALID_YEAR, VALID_OWNER, VALID_CVC)
+                .fillForm(CARD_EMPTY, getValidMonth(), getValidYear(), getValidOwner(), getValidCvc())
                 .checkFieldError("Неверный формат");
-        assertEquals(0, DbHelper.getPaymentCount(), "БАГ: запись в БД создалась при пустом номере карты");
+        assertEquals(0, DbHelper.getPaymentCount(), "Запись в БД не должна создаваться");
     }
 
     @Test
     void shouldShowErrorWhenMonthIsEmpty() {
         new MainPage()
-                .openPage()
                 .clickBuy()
-                .fillForm(APPROVED_CARD, MONTH_EMPTY, VALID_YEAR, VALID_OWNER, VALID_CVC)
+                .fillForm(APPROVED_CARD, MONTH_EMPTY, getValidYear(), getValidOwner(), getValidCvc())
                 .checkFieldError("Неверный формат");
-        assertEquals(0, DbHelper.getPaymentCount(), "БАГ: запись в БД создалась при пустом месяце");
+        assertEquals(0, DbHelper.getPaymentCount(), "Запись в БД не должна создаваться");
     }
 
     @Test
     void shouldShowErrorWhenYearIsEmpty() {
         new MainPage()
-                .openPage()
                 .clickBuy()
-                .fillForm(APPROVED_CARD, VALID_MONTH, YEAR_EMPTY, VALID_OWNER, VALID_CVC)
+                .fillForm(APPROVED_CARD, getValidMonth(), YEAR_EMPTY, getValidOwner(), getValidCvc())
                 .checkFieldError("Неверный формат");
-        assertEquals(0, DbHelper.getPaymentCount(), "БАГ: запись в БД создалась при пустом годе");
+        assertEquals(0, DbHelper.getPaymentCount(), "Запись в БД не должна создаваться");
     }
 
     @Test
     void shouldShowErrorWhenOwnerIsEmpty() {
         new MainPage()
-                .openPage()
                 .clickBuy()
-                .fillForm(APPROVED_CARD, VALID_MONTH, VALID_YEAR, OWNER_EMPTY, VALID_CVC)
+                .fillForm(APPROVED_CARD, getValidMonth(), getValidYear(), OWNER_EMPTY, getValidCvc())
                 .checkFieldError("Поле обязательно для заполнения");
-        assertEquals(0, DbHelper.getPaymentCount(), "БАГ: запись в БД создалась при пустом владельце");
+        assertEquals(0, DbHelper.getPaymentCount(), "Запись в БД не должна создаваться");
     }
 
     @Test
     void shouldShowErrorWhenCvcIsEmpty() {
         new MainPage()
-                .openPage()
                 .clickBuy()
-                .fillForm(APPROVED_CARD, VALID_MONTH, VALID_YEAR, VALID_OWNER, CVC_EMPTY)
+                .fillForm(APPROVED_CARD, getValidMonth(), getValidYear(), getValidOwner(), CVC_EMPTY)
                 .checkFieldError("Поле обязательно для заполнения");
-        assertEquals(0, DbHelper.getPaymentCount(), "БАГ: запись в БД создалась при пустом CVC");
+        assertEquals(0, DbHelper.getPaymentCount(), "Запись в БД не должна создаваться");
     }
 
     // ===== Неверный формат =====
@@ -79,74 +78,81 @@ public class ValidationTest {
     @Test
     void shouldShowErrorWhenCardNumberIsShort() {
         new MainPage()
-                .openPage()
                 .clickBuy()
-                .fillForm(CARD_SHORT, VALID_MONTH, VALID_YEAR, VALID_OWNER, VALID_CVC)
+                .fillForm(CARD_SHORT, getValidMonth(), getValidYear(), getValidOwner(), getValidCvc())
                 .checkFieldError("Неверный формат");
-        assertEquals(0, DbHelper.getPaymentCount(), "БАГ: запись в БД создалась при коротком номере карты");
+        assertEquals(0, DbHelper.getPaymentCount(), "Запись в БД не должна создаваться");
     }
 
     @Test
     void shouldShowErrorWhenCardNumberHasLetter() {
         new MainPage()
-                .openPage()
                 .clickBuy()
-                .fillForm(CARD_WITH_LETTER, VALID_MONTH, VALID_YEAR, VALID_OWNER, VALID_CVC)
+                .fillForm(CARD_WITH_LETTER, getValidMonth(), getValidYear(), getValidOwner(), getValidCvc())
                 .checkFieldError("Неверный формат");
-        assertEquals(0, DbHelper.getPaymentCount(), "БАГ: запись в БД создалась при букве в номере карты");
+        assertEquals(0, DbHelper.getPaymentCount(), "Запись в БД не должна создаваться");
     }
 
     @Test
     void shouldShowErrorWhenMonthIs13() {
         new MainPage()
-                .openPage()
                 .clickBuy()
-                .fillForm(APPROVED_CARD, MONTH_13, VALID_YEAR, VALID_OWNER, VALID_CVC)
+                .fillForm(APPROVED_CARD, MONTH_13, getValidYear(), getValidOwner(), getValidCvc())
                 .checkFieldError("Неверно указан срок действия карты");
-        assertEquals(0, DbHelper.getPaymentCount(), "БАГ: запись в БД создалась при месяце 13");
+        assertEquals(0, DbHelper.getPaymentCount(), "Запись в БД не должна создаваться");
     }
 
     @Test
     void shouldShowErrorWhenYearIsExpired() {
         new MainPage()
-                .openPage()
                 .clickBuy()
-                .fillForm(APPROVED_CARD, VALID_MONTH, YEAR_EXPIRED, VALID_OWNER, VALID_CVC)
+                .fillForm(APPROVED_CARD, getValidMonth(), getExpiredYear(), getValidOwner(), getValidCvc())
                 .checkFieldError("Истёк срок действия");
-        assertEquals(0, DbHelper.getPaymentCount(), "БАГ: запись в БД создалась при просроченном годе");
+        assertEquals(0, DbHelper.getPaymentCount(), "Запись в БД не должна создаваться");
     }
 
     @Test
     void shouldShowErrorWhenCvcIsShort() {
         new MainPage()
-                .openPage()
                 .clickBuy()
-                .fillForm(APPROVED_CARD, VALID_MONTH, VALID_YEAR, VALID_OWNER, CVC_SHORT)
+                .fillForm(APPROVED_CARD, getValidMonth(), getValidYear(), getValidOwner(), CVC_SHORT)
                 .checkFieldError("Неверный формат");
-        assertEquals(0, DbHelper.getPaymentCount(), "БАГ: запись в БД создалась при коротком CVC");
+        assertEquals(0, DbHelper.getPaymentCount(), "Запись в БД не должна создаваться");
     }
 
-    // ===== БАГИ: приложение не валидирует эти поля =====
-    // Эти тесты ДОЛЖНЫ падать, потому что приложение отправляет запрос
-    // и создаёт запись в БД, хотя не должно.
+    // ===== БАГИ (подтверждены вручную и по БД) =====
+    // Приложение принимает невалидные значения, отправляет запрос в банк,
+    // получает APPROVED и создаёт запись в БД. Пауза 10 с обязательна:
+    // shouldNotBe не ожидает появления элемента, а отправка и запись в БД
+    // происходят через несколько секунд после клика.
 
     @Test
     void bug_shouldNotSubmitWhenMonthIsZero() {
         new MainPage()
-                .openPage()
                 .clickBuy()
-                .fillForm(APPROVED_CARD, MONTH_ZERO, VALID_YEAR, VALID_OWNER, VALID_CVC);
-        assertEquals(0, DbHelper.getPaymentCountWithWait(),
-                "БАГ: приложение приняло месяц '00' и создало запись в БД (валидация не работает)");
+                .fillForm(APPROVED_CARD, MONTH_ZERO, getValidYear(), getValidOwner(), getValidCvc());
+
+        // Даём приложению время завершить отправку и запись в БД
+        Selenide.sleep(10_000);
+
+        // За это время «Успешно» появиться не должно (негативный сценарий)
+        $(".notification_status_ok").shouldNotBe(Condition.visible);
+
+        assertEquals(0, DbHelper.getPaymentCount(),
+                "БАГ: приложение приняло месяц '00' и создало запись в БД");
     }
 
     @Test
     void bug_shouldNotSubmitWhenOwnerHasCyrillic() {
         new MainPage()
-                .openPage()
                 .clickBuy()
-                .fillForm(APPROVED_CARD, VALID_MONTH, VALID_YEAR, OWNER_CYRILLIC, VALID_CVC);
-        assertEquals(0, DbHelper.getPaymentCountWithWait(),
-                "БАГ: приложение приняло кириллицу в владельце и создало запись в БД (валидация не работает)");
+                .fillForm(APPROVED_CARD, getValidMonth(), getValidYear(), OWNER_CYRILLIC, getValidCvc());
+
+        Selenide.sleep(10_000);
+
+        $(".notification_status_ok").shouldNotBe(Condition.visible);
+
+        assertEquals(0, DbHelper.getPaymentCount(),
+                "БАГ: приложение приняло кириллицу в поле 'Владелец' и создало запись в БД");
     }
 }
