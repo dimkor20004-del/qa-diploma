@@ -4,7 +4,7 @@
 
 В рамках проекта реализованы UI-автотесты на Selenide, проверки состояния базы данных через JDBC, отчётность в Allure. Тесты покрывают позитивные сценарии покупки тура и оформления кредита, а также негативные сценарии: отказ банка, валидацию полей формы оплаты.
 
-**Результаты:** 16 автотестов, 14 успешных, 2 неуспешных (найденные баги). Прогон на двух СУБД — MySQL 8.0 и PostgreSQL 12 — показал идентичные результаты.
+**Результаты:** 16 автотестов, 12 успешных, 4 неуспешных. Все падения — задокументированные дефекты приложения (см. раздел «Найденные баги»), а не ошибки тестов. Прогон на двух СУБД — MySQL 8.0 и PostgreSQL 12 — показал идентичные результаты.
 
 ## Начало работы
 
@@ -14,7 +14,7 @@
 
 На компьютере должны быть установлены:
 
-- **JDK 11** (Temurin / OpenJDK) — [скачать](https://adoptium.net/temurin/releases/?version=11)
+- **JDK 17** (Temurin / OpenJDK) — [скачать](https://adoptium.net/temurin/releases/?version=17)
 - **Docker Desktop** — [скачать](https://www.docker.com/products/docker-desktop/)
 - **Git** — [скачать](https://git-scm.com/download/win)
 - **Google Chrome** — [скачать](https://www.google.com/chrome/)
@@ -62,17 +62,17 @@
 
    Для MySQL (по умолчанию):
 
-       gradlew.bat test
+       .\gradlew.bat test
 
    Для PostgreSQL:
 
-       gradlew.bat test "-Ddb.url=jdbc:postgresql://localhost:5432/app"
+       .\gradlew.bat test "-Ddb.url=jdbc:postgresql://localhost:5432/app"
 
 5. **Сформировать и открыть отчёт Allure:**
 
-       gradlew.bat allureServe
+       .\gradlew.bat allureServe
 
-   Отчёт откроется в браузере на `http://localhost:8080` (или другом свободном порту).
+   Отчёт откроется в браузере на случайном свободном порту — адрес появится в консоли.
 
 ### Остановка окружения
 
@@ -120,6 +120,7 @@
 
 - [Issue #1 — приложение принимает месяц `00`](https://github.com/dimkor20004-del/qa-diploma/issues/1)
 - [Issue #2 — приложение принимает кириллицу в поле «Владелец»](https://github.com/dimkor20004-del/qa-diploma/issues/2)
+- [Issue #3 — «Успешно» при отказе банка (DECLINED)](https://github.com/dimkor20004-del/qa-diploma/issues/3)
 
 ## Состав автотестов
 
@@ -137,9 +138,9 @@
 | Проверить статус контейнеров | `docker ps` |
 | Посмотреть логи эмулятора | `docker compose logs node-app` |
 | Остановить контейнеры | `docker compose down` |
-| Запустить тесты (MySQL) | `gradlew.bat test` |
-| Запустить тесты (PostgreSQL) | `gradlew.bat test "-Ddb.url=jdbc:postgresql://localhost:5432/app"` |
-| Сформировать Allure-отчёт | `gradlew.bat allureServe` |
+| Запустить тесты (MySQL) | `.\gradlew.bat test` |
+| Запустить тесты (PostgreSQL) | `.\gradlew.bat test "-Ddb.url=jdbc:postgresql://localhost:5432/app"` |
+| Сформировать Allure-отчёт | `.\gradlew.bat allureServe` |
 
 ## Лицензия
 
