@@ -43,6 +43,36 @@
 
 Все 4 неуспешных теста фиксируют найденные дефекты приложения: тесты ожидаемо падают на багах и проходят при исправлении последних.
 
+## Скриншоты отчёта Allure
+
+Полный отчёт формируется командой `.\gradlew.bat allureServe` (адрес появляется в консоли). Ниже — основные экраны последнего прогона от 12/10/2026 (22:36–22:39): 16 тестов, 12 passed, 4 failed — 75% успешных. Раздел Trend пуст, так как история прогонов не накапливалась (отчёт собирался по одному прогону).
+
+### Общий обзор
+
+Общая статистика прогона: 16 тестов, 75% успешных. Все 4 неуспешных теста сгруппированы Allure в категорию «Product defects». Прогон выполнен через Gradle:
+
+![Обзор отчёта Allure](allure/01-overview.png)
+
+### Suites — классы тестов
+
+Все три тестовых класса с итогами по каждому: CreditTest (1 failed, 1 passed), PaymentTest (1 failed, 1 passed), ValidationTest (2 failed, 10 passed). Красным выделены тесты, фиксирующие найденные дефекты приложения — `shouldShowErrorWhenBankDeclinesCredit`, `shouldShowErrorWhenBankDeclinesCard`, `bug_shouldNotSubmitWhenMonthIsZero`, `bug_shouldNotSubmitWhenOwnerHasCyrillic`:
+
+![Suites](allure/02-suites.png)
+
+### Категории дефектов
+
+Детализация категории «Product defects»: два падения по типу «Element should be visible» (тест не дождался уведомления об ошибке `notification_status_error`, таймаут 45 с) и два по типу «Element should not have text "Успешно"» — приложение показало «Успешно! Операция одобрена Банком» там, где ожидался отказ:
+
+![Categories](allure/04-categories.png)
+
+### Графики — статусы, severity и длительность
+
+Распределение статусов (75% passed), тестов по уровням severity (12 normal passed, 4 normal failed) и гистограмма длительности: валидационные тесты выполняются около 1 с, decline-тесты — около 48 с (ожидание ответа симулятора банка):
+
+![Graphs](allure/05-graphs.png)
+
+
+
 ## Найденные дефекты
 
 | № | Баг | Серьёзность | Issue | Тест |
